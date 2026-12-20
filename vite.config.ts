@@ -1,6 +1,7 @@
 import { defineConfig, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { resolve } from "node:path";
 
 const markdownRoute = (url: string) => {
   if (url === "/index.md") return "/";
@@ -73,4 +74,14 @@ function agentDiscovery() {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), agentDiscovery()],
+  build: {
+    rollupOptions: {
+      // admin.html is the private invoicing area at /admin. It is a separate entry so none of its
+      // code (or the Supabase client) loads on the public portfolio pages.
+      input: {
+        main: resolve(__dirname, "index.html"),
+        admin: resolve(__dirname, "admin.html"),
+      },
+    },
+  },
 });

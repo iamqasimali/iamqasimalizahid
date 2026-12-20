@@ -41,6 +41,10 @@ A professional portfolio website showcasing my experience as a Senior Full Stack
    npm run build
    ```
 
+## 🧾 Private invoicing area
+
+`/admin` is a sign-in-only area for managing customers and invoices, backed by Supabase with row-level security. Setup, environment variables and database steps are in [DEPLOY.md](DEPLOY.md). Run `npm test` for the invoice maths and database security tests.
+
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).
