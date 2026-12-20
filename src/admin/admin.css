@@ -1,0 +1,6 @@
+/* Invoice printing. The browser's "Save as PDF" in the print dialog makes the PDF. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+}
