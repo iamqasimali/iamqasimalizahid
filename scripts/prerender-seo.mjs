@@ -81,7 +81,11 @@ try {
   const headerRules = [];
 
   for (const path of paths) {
-    const htmlFile = path === "/" ? join(dist, "index.html") : join(dist, path.slice(1), "index.html");
+    // Write /projects/shepherd as projects/shepherd.html, not projects/shepherd/index.html.
+    // Netlify answers a folder's index.html with a 301 to the address with a trailing slash,
+    // while the canonical tag, og:url, sitemap and every internal link use the address without it.
+    // A same-named .html file is served at the slash-less address with a 200, so they all match.
+    const htmlFile = path === "/" ? join(dist, "index.html") : join(dist, `${path.slice(1)}.html`);
     mkdirSync(dirname(htmlFile), { recursive: true });
     writeFileSync(htmlFile, renderPage(template, mod, path));
 
