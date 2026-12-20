@@ -24,6 +24,12 @@ export const services = [
     tags: ["Stripe", "dLocal", "Twilio", "SendGrid"],
   },
   {
+    title: "Security fixes for AI-built apps",
+    description:
+      "Leaked API keys and open Supabase or Firebase data fixed in apps built with Lovable, Bolt, Cursor or v0. Start with the free scan at scan.iamqasimali.dev.",
+    tags: ["Supabase RLS", "Firebase rules", "Secrets", "Lovable"],
+  },
+  {
     title: "Cloud, CI/CD & upgrades",
     description:
       "AWS setups, Docker and Kamal deploys, GitHub Actions pipelines, and legacy Rails upgrades without the drama.",
