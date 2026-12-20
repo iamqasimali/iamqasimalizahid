@@ -464,7 +464,7 @@ const personNode = () => ({
     "Model Context Protocol",
     "RAG",
   ],
-  sameAs: [profile.github, profile.linkedin, profile.twitter],
+  sameAs: [profile.github, profile.linkedin, profile.twitter, profile.hashnode, profile.fiverr],
   contactPoint: {
     "@type": "ContactPoint",
     email: profile.email,

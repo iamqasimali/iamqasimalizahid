@@ -12,6 +12,8 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/qasim-ali-zahid/",
   github: "https://github.com/iamqasimali",
   twitter: "https://x.com/QasimA6",
+  hashnode: "https://hashnode.com/@iamqasimali",
+  fiverr: "https://www.fiverr.com/qasimalizahid",
   company: { name: "QuickGem Solutions", url: "http://quickgemsolutions.com/" },
   education: {
     degree: "BS Computer Science",
