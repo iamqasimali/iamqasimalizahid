@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isAllowed } from "./lib/api";
-import { supabase } from "./lib/supabase";
+import { cleanedAddress } from "./lib/auth";
+import { initialAuthRedirect, supabase } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { CustomerDetail, CustomerEdit, CustomerList, CustomerNew } from "./pages/Customers";
 import { InvoiceEdit, InvoiceList, InvoiceNew, InvoiceView } from "./pages/Invoices";
-import { Login } from "./pages/Login";
+import { Login, ResetPassword } from "./pages/Login";
 import { Settings } from "./pages/Settings";
 import { Loading } from "./ui";
 import { useRoute } from "./lib/hooks";
@@ -56,12 +57,37 @@ export const AdminApp = () => {
   const route = useRoute();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [access, setAccess] = useState<{ userId: string; ok: boolean }>();
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState<string | undefined>(initialAuthRedirect.error);
+  const [recovering, setRecovering] = useState(false);
+  // Set just before we sign out on purpose, so a sign-out we didn't ask for reads as "session ended".
+  const expectedSignOut = useRef(false);
+
+  const signOut = (message?: string) => {
+    expectedSignOut.current = true;
+    setNotice(message);
+    setRecovering(false);
+    supabase?.auth.signOut();
+  };
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      // The reset link's one-time code (or error) has been read; take it out of the address bar.
+      if (initialAuthRedirect.hasAuthParams) {
+        const { pathname, search, hash } = window.location;
+        window.history.replaceState(null, "", cleanedAddress(pathname, search, hash));
+      }
+    });
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      if (event === "SIGNED_OUT") {
+        if (!expectedSignOut.current) setNotice("Your session ended. Sign in again to carry on.");
+        expectedSignOut.current = false;
+        setRecovering(false);
+      }
+      setSession(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -72,10 +98,7 @@ export const AdminApp = () => {
     isAllowed().then(
       (ok) => {
         setAccess({ userId, ok });
-        if (!ok) {
-          setNotice("This account doesn't have access.");
-          supabase?.auth.signOut();
-        }
+        if (!ok) signOut("This account doesn't have access.");
       },
       () => setAccess({ userId, ok: false }),
     );
@@ -84,10 +107,7 @@ export const AdminApp = () => {
 
   useEffect(() => {
     if (!session) return;
-    const signOutIdle = () => {
-      setNotice("You were signed out after 30 minutes without activity.");
-      supabase?.auth.signOut();
-    };
+    const signOutIdle = () => signOut("You were signed out after 30 minutes without activity.");
     let timer = window.setTimeout(signOutIdle, IDLE_LIMIT_MS);
     const reset = () => {
       window.clearTimeout(timer);
@@ -103,8 +123,25 @@ export const AdminApp = () => {
 
   if (!supabase) return <NotConfigured />;
   if (session === undefined) return <Loading />;
-  if (!session) return <Login notice={notice} />;
+  if (!session)
+    return (
+      <Login
+        notice={notice}
+        startInForgot={Boolean(initialAuthRedirect.error) && notice === initialAuthRedirect.error}
+        onClearNotice={() => setNotice(undefined)}
+      />
+    );
   if (allowed !== true) return <Loading />;
+  if (recovering)
+    return (
+      <ResetPassword
+        onDone={() => {
+          setRecovering(false);
+          setNotice(undefined);
+        }}
+        onCancel={() => signOut()}
+      />
+    );
 
   const section = "#/" + (route.split("/").filter(Boolean)[0] ?? "");
 
@@ -133,8 +170,8 @@ export const AdminApp = () => {
           <button
             className="ml-auto text-sm text-muted hover:text-ink"
             onClick={() => {
-              setNotice(undefined);
-              supabase?.auth.signOut();
+              signOut();
+              window.location.hash = "/";
             }}
           >
             Sign out

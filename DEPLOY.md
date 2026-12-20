@@ -9,7 +9,7 @@ It takes about 15 minutes to set up, all on free tiers. Nothing works until step
 | Part | What it is |
 | --- | --- |
 | Page | `admin.html`, a separate entry in the same Vite build. Its code and the Supabase library load only at `/admin`, never on the portfolio pages. Inside it, pages use `#/` addresses, so Netlify needs no redirects. |
-| Sign-in | Supabase Auth, email and password. Sign-ups are switched off and an allow-list table names the one account that may use it. Idle sessions sign out after 30 minutes. |
+| Sign-in | Supabase Auth, email and password, with forgot and reset password. Sign-ups are switched off and an allow-list table names the one account that may use it. Idle sessions sign out after 30 minutes. |
 | Data | Supabase Postgres (free tier). Every table has row-level security: a row can be read or changed only by its owner, and only if that owner is on the allow-list. Anonymous visitors get nothing. |
 | Secrets | None in the repo. The two values the browser needs (project URL and anon key) are public by design and go in Netlify environment variables. The database is protected by the sign-in and the security rules, not by hiding the key. |
 | Headers | `public/_headers` makes `/admin` never cached, never indexed, never framed, and allowed to talk only to this site and `*.supabase.co`. |
@@ -31,6 +31,15 @@ It takes about 15 minutes to set up, all on free tiers. Nothing works until step
 In **Authentication → Sign In / Providers** (the name can vary a little), turn off **Allow new users to sign up**. Keep the **Email** provider on.
 
 Even if this were left on, a stranger who signed up would see and change nothing, because of the allow-list. Turning it off means they can't make an account at all.
+
+## 3b. Allow the password-reset link to come back to the site
+
+In **Authentication → URL Configuration**:
+
+1. Set **Site URL** to `https://iamqasimali.dev/admin`.
+2. Under **Redirect URLs**, add `https://iamqasimali.dev/admin`. For local work, also add `http://localhost:5173/admin.html`.
+
+Without this, the link in a "reset your password" email sends you to Supabase's default address instead of back to `/admin`.
 
 ## 4. Create your account and allow it
 
@@ -70,7 +79,9 @@ Even if this were left on, a stranger who signed up would see and change nothing
 - **Free-tier pause:** Supabase pauses free projects after about a week with no activity. Your data is kept; open the project in Supabase and restore it. Signing in to `/admin` now and then keeps it awake.
 - **Backups:** check what your Supabase plan includes. You can always download any table as CSV from the **Table Editor**.
 - **Currencies:** USD, PKR, EUR, GBP, AED, SAR, CAD and AUD. Totals on the dashboard stay split by currency, because PKR and USD can't be added together. Amounts are stored in paisa or cents, as whole numbers, so nothing gets rounded wrongly.
-- **Password reset:** there's no reset form on the site, on purpose. To change your password, use **Authentication → Users** in Supabase.
+- **Forgot password:** on the sign-in page, choose **Forgot your password?** and enter your email. The reset link works only in the browser where you asked for it, and only once. After you choose a new password, every other browser signed in to your account is signed out. The page gives the same answer for any email, so nobody can use it to find out which emails have an account.
+- **Reset emails:** Supabase's built-in mailer sends only a few emails an hour. If a reset email doesn't arrive, wait a little and try once more, or change your password in **Authentication → Users** in Supabase.
+- **Signing out:** **Sign out** is at the top right. You're also signed out after 30 minutes without clicks or typing, and if your session ends for any other reason, the sign-in page says so.
 
 ## Working on it locally
 
