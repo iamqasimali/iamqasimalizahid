@@ -36,7 +36,7 @@ export const Settings = () => {
       await saveProfile({
         ...form,
         default_tax_rate: Math.round(taxRate * 100) / 100,
-        invoice_prefix: form.invoice_prefix.trim().toUpperCase() || "INV",
+        invoice_prefix: form.invoice_prefix.trim().toUpperCase(),
       });
       setSaved(true);
     } catch (e) {
@@ -68,7 +68,10 @@ export const Settings = () => {
           <textarea className={inputClass} rows={4} value={form.payment_details} onChange={set("payment_details")} />
         </Field>
         <div className="grid gap-4">
-          <Field label="Invoice number prefix" hint="Numbers look like INV-2026-001.">
+          <Field
+            label="Invoice number prefix"
+            hint="With a prefix, numbers look like INV-2026-001. Leave it empty for plain numbers that carry on from your last one, like 000137."
+          >
             <input className={inputClass} value={form.invoice_prefix} onChange={set("invoice_prefix")} />
           </Field>
           <Field label="Default currency">

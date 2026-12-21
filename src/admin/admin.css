@@ -4,3 +4,10 @@
     margin: 16mm;
   }
 }
+
+/* Keep the brand colours (orange bars, table header, balance box) when printing or saving as PDF. */
+.invoice-sheet,
+.invoice-sheet * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

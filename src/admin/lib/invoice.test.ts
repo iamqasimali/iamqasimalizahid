@@ -76,6 +76,14 @@ describe("numbering", () => {
   it("ignores other prefixes and odd numbers", () => {
     expect(nextInvoiceNumber(["QA-2026-050", "INV-2026-draft"], "inv", 2026)).toBe("INV-2026-001");
   });
+  it("continues a plain number series such as 000136 when there is no prefix", () => {
+    expect(nextInvoiceNumber(["000136", "SAMPLE-001"], "", 2026)).toBe("000137");
+    expect(nextInvoiceNumber(["000136", "000140", "000099"], " ", 2026)).toBe("000141");
+  });
+  it("starts plain numbers at 000001 and keeps longer widths", () => {
+    expect(nextInvoiceNumber(["SAMPLE-001"], "", 2026)).toBe("000001");
+    expect(nextInvoiceNumber(["0000999"], "", 2026)).toBe("0001000");
+  });
   it("adds days across a month end", () => {
     expect(addDays("2026-12-25", 14)).toBe("2027-01-08");
   });
