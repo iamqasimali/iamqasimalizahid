@@ -27,6 +27,7 @@ import {
   type InvoiceDraft,
 } from "../lib/invoice";
 import { Button, ErrorNote, Field, inputClass, Loading, PageTitle, Panel, StatusBadge } from "../ui";
+import { InvoiceSheet } from "./InvoiceSheet";
 import { go, useLoad } from "../lib/hooks";
 
 // ---- List -----------------------------------------------------------------
@@ -338,8 +339,6 @@ export const InvoiceView = ({ id }: { id: string }) => {
   if (!inv) return <ErrorNote message={invoice.error ?? "That invoice wasn't found."} />;
   const me = profile.data;
   const customer = (customers.data ?? []).find((c) => c.id === inv.customer_id);
-  const items = inv.invoice_items ?? [];
-  const totals = invoiceTotals(items, inv.tax_rate);
   const status = displayStatus(inv);
 
   const changeStatus = async (next: Invoice["status"]) => {
@@ -400,88 +399,7 @@ export const InvoiceView = ({ id }: { id: string }) => {
         {inv.paid_on && <span>paid on {inv.paid_on}</span>}
       </p>
 
-      <article className="invoice-sheet rounded-card border border-line bg-white p-8 text-sm md:p-12 print:rounded-none print:border-0 print:p-0">
-        <header className="flex flex-wrap justify-between gap-6">
-          <div>
-            <p className="text-2xl font-semibold">{me?.business_name || "Your business name"}</p>
-            <p className="mt-2 whitespace-pre-line text-muted">
-              {[me?.address, me?.email, me?.phone].filter(Boolean).join("\n")}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-3xl font-semibold tracking-tight">INVOICE</p>
-            <p className="mt-2 font-medium">{inv.number}</p>
-            <p className="text-muted">Issued {inv.issue_date}</p>
-            <p className="text-muted">Due {inv.due_date}</p>
-            {status === "paid" && <p className="mt-1 font-semibold text-emerald-700">PAID</p>}
-          </div>
-        </header>
-
-        <section className="mt-10">
-          <p className="text-xs tracking-wide text-muted uppercase">Bill to</p>
-          <p className="mt-1 font-medium">{customer?.name ?? inv.customers?.name}</p>
-          {customer && (
-            <p className="whitespace-pre-line text-muted">
-              {[customer.company, customer.address, customer.email, customer.phone].filter(Boolean).join("\n")}
-            </p>
-          )}
-        </section>
-
-        <table className="mt-10 w-full text-left">
-          <thead className="border-b border-ink text-xs tracking-wide uppercase">
-            <tr>
-              <th className="py-2 font-medium">Description</th>
-              <th className="py-2 text-right font-medium">Qty</th>
-              <th className="py-2 text-right font-medium">Unit price</th>
-              <th className="py-2 text-right font-medium">Amount</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {items.map((item) => (
-              <tr key={item.id ?? item.position}>
-                <td className="py-3 pr-4 whitespace-pre-line">{item.description}</td>
-                <td className="py-3 text-right">{item.quantity}</td>
-                <td className="py-3 text-right whitespace-nowrap">{formatMoney(item.unit_price_minor, inv.currency)}</td>
-                <td className="py-3 text-right whitespace-nowrap">{formatMoney(lineTotal(item), inv.currency)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <dl className="mt-6 ml-auto max-w-xs space-y-1">
-          <div className="flex justify-between">
-            <dt className="text-muted">Subtotal</dt>
-            <dd>{formatMoney(totals.subtotal, inv.currency)}</dd>
-          </div>
-          {inv.tax_rate > 0 && (
-            <div className="flex justify-between">
-              <dt className="text-muted">Tax ({inv.tax_rate}%)</dt>
-              <dd>{formatMoney(totals.tax, inv.currency)}</dd>
-            </div>
-          )}
-          <div className="flex justify-between border-t border-ink pt-2 text-base font-semibold">
-            <dt>Total due</dt>
-            <dd>{formatMoney(totals.total, inv.currency)}</dd>
-          </div>
-        </dl>
-
-        {(inv.notes || me?.payment_details) && (
-          <footer className="mt-12 grid gap-6 border-t border-line pt-6 md:grid-cols-2 print:grid-cols-2">
-            {me?.payment_details && (
-              <div>
-                <p className="text-xs tracking-wide text-muted uppercase">How to pay</p>
-                <p className="mt-1 whitespace-pre-line">{me.payment_details}</p>
-              </div>
-            )}
-            {inv.notes && (
-              <div>
-                <p className="text-xs tracking-wide text-muted uppercase">Notes</p>
-                <p className="mt-1 whitespace-pre-line">{inv.notes}</p>
-              </div>
-            )}
-          </footer>
-        )}
-      </article>
+      <InvoiceSheet invoice={inv} status={status} profile={me} customer={customer} />
 
       <div className="mt-6 print:hidden">
         <Button variant="danger" onClick={remove}>

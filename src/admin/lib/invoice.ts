@@ -109,9 +109,20 @@ export const addDays = (isoDate: string, days: number) => {
 export const displayStatus = (invoice: Pick<Invoice, "status" | "due_date">, onDate = today()): DisplayStatus =>
   invoice.status === "sent" && invoice.due_date < onDate ? "overdue" : invoice.status;
 
-/** Next number in the "PREFIX-YYYY-NNN" series, looking only at numbers that already use this prefix and year. */
+/**
+ * The next invoice number.
+ * - With a prefix such as "INV": the "INV-2026-001" series, per prefix and year.
+ * - With no prefix: plain numbers such as 000137, one more than the highest plain number so far,
+ *   keeping the same number of digits (at least 6), so an old series like 000136 carries on.
+ */
 export const nextInvoiceNumber = (existing: string[], prefix: string, year: number) => {
-  const clean = (prefix.trim() || "INV").toUpperCase();
+  const clean = prefix.trim().toUpperCase();
+  if (!clean) {
+    const plain = existing.map((number) => number.trim()).filter((number) => /^\d+$/.test(number));
+    const highest = plain.reduce((max, number) => Math.max(max, Number(number)), 0);
+    const width = Math.max(6, ...plain.map((number) => number.length));
+    return String(highest + 1).padStart(width, "0");
+  }
   const stem = `${clean}-${year}-`;
   const highest = existing
     .filter((number) => number.startsWith(stem))
