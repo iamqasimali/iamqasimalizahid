@@ -1,3 +1,7 @@
+import shipsafeHome from "../assets/images/projects/shipsafe-home.jpg";
+import shipsafeReport from "../assets/images/projects/shipsafe-report.jpg";
+import shipsafeHow from "../assets/images/projects/shipsafe-how.jpg";
+import shipsafeAction from "../assets/images/projects/shipsafe-action.jpg";
 import spectraHome from "../assets/images/projects/spectracare-home.jpg";
 import spectraFeatures from "../assets/images/projects/spectracare-features.jpg";
 import spectraPricing from "../assets/images/projects/spectracare-pricing.jpg";
@@ -55,6 +59,27 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: "shipsafe",
+    name: "ShipSafe",
+    tagline: "Free Security Check for AI-Built Apps",
+    description:
+      "My own product: a free security scanner for apps built with Lovable, Bolt, Cursor, Replit and v0. It finds API keys pushed to GitHub and Supabase or Firebase databases that anyone can read, then gives a score and a plain-English report in about a minute.",
+    category: "Security",
+    role: "Founder & Developer",
+    highlights: [
+      "Scans every file, recent commits and other branches for 15+ kinds of leaked keys and committed .env files",
+      "Checks whether Supabase tables and Firebase data answer without login, using one read-only request",
+      "Public repos scan with no sign-in; GitHub sign-in unlocks private repos and the full report",
+      "README score badge and shareable report links that never show file names or key previews",
+      "GitHub Action that fails a pull request when it adds a live API key or a .env file",
+      "Runs on Netlify Functions, with scores in Netlify Blobs and found keys never stored",
+    ],
+    techStack: ["Node.js", "JavaScript", "Netlify", "GitHub Actions"],
+    color: "from-emerald-500 to-teal-500",
+    url: "https://shipsafe.iamqasimali.dev/",
+    images: [shipsafeHome, shipsafeReport, shipsafeHow, shipsafeAction],
+  },
   {
     id: "eduhealth",
     name: "EduHealth",
