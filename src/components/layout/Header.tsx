@@ -11,7 +11,7 @@ const navItems = [
   { href: "/projects", label: "Projects" },
   { href: "/#services", label: "Services", section: "services" },
   { href: "/about", label: "About" },
-  { href: "https://scan.iamqasimali.dev", label: "Free Scan" },
+  { href: "https://shipsafe.iamqasimali.dev", label: "Free Scan" },
 ];
 
 const Header = () => {

@@ -17,7 +17,7 @@ const columns = [
       { label: "Projects", href: "/projects" },
       { label: "Services", href: "/#services" },
       { label: "About", href: "/about" },
-      { label: "Free app security scan", href: "https://scan.iamqasimali.dev" },
+      { label: "Free app security scan", href: "https://shipsafe.iamqasimali.dev" },
     ],
   },
   {
